@@ -31,6 +31,48 @@ describe Crier::Notification do
     end
   end
 
+  describe ".heard_by" do
+    let(:user) { User.create! }
+    let(:other_user) { User.create! }
+
+    # The suite shares one database and rolls nothing back
+    before do
+      Crier::Listening.delete_all
+      Crier::Notification.delete_all
+    end
+
+    it "returns a public notification" do
+      notification = Crier::Notification.create!
+      expect(Crier::Notification.heard_by(user)).to eq([notification])
+    end
+
+    it "returns a private notification whose audience includes the user" do
+      notification = Crier::Notification.create!.to([user, other_user])
+      expect(Crier::Notification.heard_by(user)).to eq([notification])
+    end
+
+    it "does not return a private notification whose audience excludes the user" do
+      Crier::Notification.create!.to(other_user)
+      expect(Crier::Notification.heard_by(user)).to be_empty
+    end
+
+    it "does not return a private notification with no audience" do
+      Crier::Notification.create!(:private => true)
+      expect(Crier::Notification.heard_by(user)).to be_empty
+    end
+
+    it "returns a public notification once however many listeners it has" do
+      notification = Crier::Notification.create!
+      [user, other_user].each { |listener| Crier::Listening.create!(:notification => notification, :user => listener) }
+      expect(Crier::Notification.heard_by(user)).to eq([notification])
+    end
+
+    it "keeps its conditions together when chained with another scope" do
+      Crier::Notification.create!(:scope => "elsewhere")
+      expect(Crier::Notification.in_scope("here").heard_by(user)).to be_empty
+    end
+  end
+
   describe "#about" do
     let(:subject) { Subject.create!(title: "Subject") }
 

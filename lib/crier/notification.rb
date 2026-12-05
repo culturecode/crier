@@ -15,7 +15,11 @@ module Crier
     store :metadata
 
     scope :by,       lambda {|user| where(:crier_id => user) }
-    scope :heard_by, lambda {|user| joins("LEFT OUTER JOIN #{Listening.table_name} ON #{Listening.table_name}.notification_id = #{table_name}.id").where("#{Listening.table_name}.user_id = #{user.id} OR NOT private")}
+    # Public notifications, and private ones whose audience includes the user. The audience is
+    # matched with a subquery rather than a join: a join pairs every notification with every
+    # listener before any of them can be ruled out, and returns a public notification once per
+    # listener.
+    scope :heard_by, lambda {|user| where(:private => false).or(where(:id => Listening.where(:user_id => user.id).select(:notification_id))) }
     scope :about,    lambda {|subject| where(:subject_id => subject.id, :subject_type => subject.class.name) }
     scope :in_scope, lambda {|scope| where(:scope => scope) }
 
