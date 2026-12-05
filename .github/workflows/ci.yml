@@ -12,13 +12,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ruby-version: ['2.5', '3.0']
-        gemfile: ['rails_5', 'rails_6', 'rails_7']
-        exclude:
-          - ruby-version: '3.0'
-            gemfile: 'rails_5'
-          - ruby-version: '2.5'
-            gemfile: 'rails_7'
+        ruby-version: ['3.3', '4.0']
+        gemfile: ['rails_7', 'rails_8']
 
     env:
       BUNDLE_GEMFILE: ${{ github.workspace }}/gemfiles/${{ matrix.gemfile }}.gemfile
@@ -26,7 +21,7 @@ jobs:
       RAILS_ENV: test
 
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v4
 
     - name: Set up Ruby
       uses: ruby/setup-ruby@v1

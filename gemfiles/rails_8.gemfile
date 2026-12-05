@@ -1,0 +1,6 @@
+source "http://rubygems.org"
+
+gem "rails", "~> 8", "< 9"
+gem "sqlite3"
+
+gemspec path: "../"
