@@ -1,7 +1,8 @@
 $LOAD_PATH << File.join(File.dirname(__FILE__), '..', 'lib')
 
-require 'active_record'
+# Before Active Record: Rails 6 and 7.0 use Logger without requiring it, and no longer get it by accident
 require 'logger'
+require 'active_record'
 require 'crier'
 
 ActiveRecord::Base.logger = Logger.new(STDOUT)
