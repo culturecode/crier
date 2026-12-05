@@ -1,6 +1,6 @@
 source "http://rubygems.org"
 
 gem "rails", "~> 6", "< 7"
-gem "sqlite3"
+gem "sqlite3", "~> 1.4" # Rails 6 does not load sqlite3 2
 
 gemspec path: "../"
